@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const projectList = document.querySelector("#project-list");
+        const dashboardMessage = document.querySelector("#dashboard-message");
+        const projectCount = document.querySelector("#project-count");
+        const activeCount = document.querySelector("#active-count");
+        const highPriorityCount = document.querySelector("#high-priority-count");
+
+        function createProjectCard(project) {
+          const item = document.createElement("li");
+          const card = document.createElement("article");
+          card.className = "project-card";
+
+          const heading = document.createElement("h3");
+          heading.className = "project-name";
+          heading.textContent = project.name;
+
+          const owner = document.createElement("p");
+          owner.className = "project-owner";
+          owner.textContent = `Owned by ${project.owner}`;
+
+          const summary = document.createElement("div");
+          summary.className = "project-summary";
+
+          const status = document.createElement("span");
+          status.className = "status-badge";
+          status.dataset.status = {
+            "at risk": "at-risk",
+            "in progress": "in-progress",
+            "in review": "in-review",
+            "on track": "on-track"
+          }[project.status.toLowerCase()] ?? "default";
+          status.textContent = project.status;
+
+          const priority = document.createElement("span");
+          priority.className = "priority";
+          priority.dataset.priority = project.priority.toLowerCase();
+          const priorityDot = document.createElement("span");
+          priorityDot.className = "priority-dot";
+          priorityDot.setAttribute("aria-hidden", "true");
+          priority.append(priorityDot, document.createTextNode(`${project.priority} priority`));
+
+          const activity = document.createElement("p");
+          activity.className = "project-activity";
+          activity.textContent = project.recentActivity;
+
+          const activityLabel = document.createElement("span");
+          activityLabel.className = "activity-label";
+          activityLabel.textContent = "RECENT ACTIVITY";
+
+          summary.append(status, priority);
+          card.append(heading, owner, summary, activityLabel, activity);
+          item.append(card);
+          return item;
+        }
+
+        async function loadProjects() {
+          try {
+            const response = await fetch("project-data.json");
+            if (!response.ok) {
+              throw new Error(`Project data request failed (${response.status}).`);
+            }
+
+            const data = await response.json();
+            if (!data || !Array.isArray(data.projects)) {
+              throw new Error("Project data must contain a projects array.");
+            }
+
+            const projects = data.projects;
+            if (projects.some((project) =>
+              !project || !["name", "owner", "status", "recentActivity", "priority"]
+                .every((field) => typeof project[field] === "string")
+            )) {
+              throw new Error("Each project must include name, owner, status, recentActivity, and priority.");
+            }
+
+            projectList.replaceChildren(...projects.map(createProjectCard));
+            projectCount.textContent = String(projects.length).padStart(2, "0");
+            activeCount.textContent = String(projects.filter((project) =>
+              ["in progress", "on track", "at risk"].includes(project.status.toLowerCase())
+            ).length).padStart(2, "0");
+            highPriorityCount.textContent = String(projects.filter((project) =>
+              project.priority.toLowerCase() === "high"
+            ).length).padStart(2, "0");
+
+            dashboardMessage.textContent = projects.length
+              ? `Showing ${projects.length} projects`
+              : "No projects yet. Add a project to project-data.json to get started.";
+            dashboardMessage.classList.toggle("empty-message", projects.length === 0);
+          } catch (error) {
+            console.error("Unable to load Project Pulse data:", error);
+            dashboardMessage.textContent = "Project data could not be loaded. Check project-data.json and refresh.";
+            dashboardMessage.classList.add("error-message");
+          }
+        }
+
+        loadProjects();
+      });
+    </script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="Project Pulse home">
+        <span class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </span>
+        <span>Project<span class="brand-light">Pulse</span></span>
+      </a>
+      <div class="topbar-status">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>TEAM OVERVIEW</span>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <section class="welcome" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">MONA'S TEAM / WORKSPACE</p>
+          <h1 id="page-title">Project Pulse<span class="title-period">.</span></h1>
+          <p class="welcome-copy">A clear view of what's moving, who's driving it, and where to focus next.</p>
+        </div>
+        <div class="updated-chip">
+          <span class="updated-icon" aria-hidden="true">↗</span>
+          <span>YOUR PROJECT SNAPSHOT</span>
+        </div>
+      </section>
+
+      <section class="overview" aria-label="Project overview">
+        <div class="overview-item">
+          <span class="overview-label">TOTAL PROJECTS</span>
+          <strong id="project-count" class="overview-value">—</strong>
+        </div>
+        <div class="overview-item">
+          <span class="overview-label">IN MOTION</span>
+          <strong id="active-count" class="overview-value">—</strong>
+        </div>
+        <div class="overview-item">
+          <span class="overview-label">HIGH PRIORITY</span>
+          <strong id="high-priority-count" class="overview-value">—</strong>
+        </div>
+      </section>
+
+      <section class="projects-section" aria-labelledby="projects-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">THE BIG PICTURE</p>
+            <h2 id="projects-heading">Your projects</h2>
+          </div>
+          <p id="dashboard-message" class="dashboard-message" role="status" aria-live="polite">
+            Loading project updates…
+          </p>
+        </div>
+        <ul id="project-list" class="project-grid" aria-label="Projects"></ul>
+      </section>
+
+      <footer class="footer">
+        <span class="footer-mark" aria-hidden="true">P</span>
+        <p>Stay focused on what moves the team forward.</p>
+        <span class="footer-note">PROJECT PULSE</span>
+      </footer>
+    </main>
+  </body>
+</html>

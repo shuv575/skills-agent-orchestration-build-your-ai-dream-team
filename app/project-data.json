@@ -1,0 +1,32 @@
+{
+  "projects": [
+    {
+      "name": "Northstar customer portal",
+      "owner": "Maya Chen",
+      "status": "On track",
+      "recentActivity": "Account settings are ready for review after the latest accessibility pass.",
+      "priority": "High"
+    },
+    {
+      "name": "Atlas analytics refresh",
+      "owner": "Jordan Lee",
+      "status": "In progress",
+      "recentActivity": "The event pipeline is connected; the team is validating its first dashboard metrics.",
+      "priority": "Medium"
+    },
+    {
+      "name": "Mobile onboarding",
+      "owner": "Sam Rivera",
+      "status": "At risk",
+      "recentActivity": "A delayed identity-provider update may shift the pilot; a recovery plan is underway.",
+      "priority": "High"
+    },
+    {
+      "name": "Knowledge base migration",
+      "owner": "Avery Patel",
+      "status": "In review",
+      "recentActivity": "The first content batch has been migrated and is awaiting editorial sign-off.",
+      "priority": "Low"
+    }
+  ]
+}
